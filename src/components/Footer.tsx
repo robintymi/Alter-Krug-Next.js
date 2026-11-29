@@ -60,6 +60,11 @@ export function Footer({ content }: FooterProps) {
                 </Link>
               </li>
               <li>
+                <Link href="/faq" prefetch={false} className="transition-colors hover:text-[#f6c38a]">
+                  Häufige Fragen
+                </Link>
+              </li>
+              <li>
                 <a
                   href="https://www.yovite.com/Restaurant-Gutschein-R-84831799.html?REF=REST"
                   target="_blank"

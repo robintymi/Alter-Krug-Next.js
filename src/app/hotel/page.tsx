@@ -159,6 +159,7 @@ export default async function HotelPage() {
           { href: "/restaurant/", label: "Unser Restaurant" },
           { href: "/events/", label: "Veranstaltungen" },
           { href: "/anfahrt/", label: "Anfahrt" },
+          { href: "/faq/", label: "Häufige Fragen" },
         ]}
       />
     </main>

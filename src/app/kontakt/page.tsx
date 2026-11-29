@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getSiteContent } from "@/lib/content";
+import { RelatedLinks } from "@/components/RelatedLinks";
 
 export const metadata: Metadata = {
   title: "Kontakt",
@@ -56,6 +57,15 @@ export default async function ContactPage() {
           </div>
         </div>
       </section>
+
+      <RelatedLinks
+        title="Mehr vom Alten Krug entdecken"
+        links={[
+          { href: "/faq/", label: "Häufige Fragen" },
+          { href: "/anfahrt/", label: "Anfahrt" },
+          { href: "/hotel/", label: "Bei uns übernachten" },
+        ]}
+      />
     </main>
   );
 }

@@ -95,6 +95,7 @@ export default async function DirectionsPage() {
         links={[
           { href: "/hotel/", label: "Zimmer buchen" },
           { href: "/restaurant/", label: "Unser Restaurant" },
+          { href: "/faq/", label: "Häufige Fragen" },
         ]}
       />
     </main>

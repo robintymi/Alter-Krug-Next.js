@@ -18,6 +18,7 @@ const STATIC_PATHS = [
     'kontakt',
     'anfahrt',
     'stellenangebote',
+    'faq',
 ]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

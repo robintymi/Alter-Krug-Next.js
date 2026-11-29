@@ -60,6 +60,7 @@ export default async function EventsPage() {
         links={[
           { href: "/hotel/", label: "Bei uns übernachten" },
           { href: "/restaurant/", label: "Unser Restaurant" },
+          { href: "/faq/", label: "Häufige Fragen" },
         ]}
       />
     </main>

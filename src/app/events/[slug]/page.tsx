@@ -151,6 +151,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
           { href: "/hotel/", label: "Bei uns übernachten" },
           { href: "/speisekarte/", label: "Unsere Speisekarte" },
           { href: "/events/", label: "Weitere Veranstaltungen" },
+          { href: "/faq/", label: "Häufige Fragen" },
         ]}
       />
     </main>

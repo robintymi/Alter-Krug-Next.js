@@ -124,6 +124,25 @@ export function buildBreadcrumbJsonLd(items: { name: string; path: string }[]) {
 }
 
 /**
+ * FAQ-Daten (JSON-LD) — ermöglicht Google, einzelne Fragen/Antworten
+ * direkt aufklappbar im Suchergebnis anzuzeigen.
+ */
+export function buildFaqJsonLd(items: { question: string; answer: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  }
+}
+
+/**
  * Wandelt ein deutsches Datum ("24.04.2026") + optionale Uhrzeit ("18:00")
  * in ein ISO-8601-Datum um. Gibt null zurück, wenn das Datum nicht im
  * erwarteten Format vorliegt (z.B. bei wiederkehrenden Events wie
