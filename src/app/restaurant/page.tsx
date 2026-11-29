@@ -70,6 +70,7 @@ export default async function RestaurantPage() {
           { href: "/getraenke/", label: "Getränkekarte" },
           { href: "/bueffet/", label: "Büffet & Catering" },
           { href: "/events/", label: "Veranstaltungen" },
+          { href: "/blog/", label: "Blog" },
         ]}
       />
     </main>

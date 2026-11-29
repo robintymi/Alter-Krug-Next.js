@@ -1,4 +1,4 @@
-import type { Event } from "@/data/types"
+import type { BlogPost, Event } from "@/data/types"
 
 const SITE_URL = "https://alter-krug-kallinchen.de"
 
@@ -140,6 +140,36 @@ export function buildFaqJsonLd(items: { question: string; answer: string }[]) {
       },
     })),
   }
+}
+
+/**
+ * Blogartikel-Daten (JSON-LD) — auf jeder Blog-Detailseite eingebunden.
+ */
+export function buildBlogPostingJsonLd(post: BlogPost) {
+  const datePublished = parseGermanDateToIso(post.date, "")
+
+  const data: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt || undefined,
+    image: post.image ? `${SITE_URL}${post.image}` : HERO_IMAGE,
+    url: `${SITE_URL}/blog/${post.id}/`,
+    author: {
+      "@type": "Organization",
+      name: "Alter Krug Kallinchen",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Alter Krug Kallinchen",
+    },
+  }
+
+  if (datePublished) {
+    data.datePublished = datePublished
+  }
+
+  return data
 }
 
 /**

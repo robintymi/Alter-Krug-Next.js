@@ -21,6 +21,16 @@ export interface Event {
     flyerPdf?: string;
 }
 
+export interface BlogPost {
+    id: string;
+    title: string;
+    date: string;
+    excerpt: string;
+    content: string;
+    image?: string;
+    published?: boolean;
+}
+
 export interface JobOffer {
     title: string;
     type: string;

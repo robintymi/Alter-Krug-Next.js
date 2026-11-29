@@ -1,5 +1,5 @@
 import { getAuthToken } from './admin-auth'
-import type { Event, MenuCategory, SiteContent } from '@/data/types'
+import type { BlogPost, Event, MenuCategory, SiteContent } from '@/data/types'
 
 function getApiBase(): string {
     // Explizite API-URL hat immer Vorrang (lokal + Produktion)
@@ -92,6 +92,67 @@ export async function updateEvent(id: string, updates: Partial<Event>) {
 
 export async function deleteEvent(id: string) {
     const res = await authFetch(`/events.php?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+    })
+    if (!res.ok) {
+        const data = await res.json()
+        throw new Error(data.error || 'Fehler beim Löschen.')
+    }
+    return { success: true }
+}
+
+// ─── Blog ────────────────────────────────────────────────
+
+export async function getBlogPosts(): Promise<BlogPost[]> {
+    const res = await authFetch(`/blog.php?admin=1`)
+    if (!res.ok) throw new Error('Artikel konnten nicht geladen werden.')
+    const data = await res.json()
+
+    return (data ?? []).map((row: Record<string, unknown>) => ({
+        id: row.id as string,
+        title: row.title as string,
+        date: row.date as string,
+        excerpt: (row.excerpt as string) || '',
+        content: (row.content as string) || '',
+        image: (row.image as string) || '',
+        published: row.published === 1 || row.published === true,
+    }))
+}
+
+export async function addBlogPost(post: Partial<BlogPost> & { id: string }) {
+    const res = await authFetch(`/blog.php`, {
+        method: 'POST',
+        body: JSON.stringify({
+            id: post.id,
+            title: post.title,
+            date: post.date,
+            excerpt: post.excerpt || '',
+            content: post.content || '',
+            image: post.image || '',
+            published: post.published ?? true,
+        }),
+    })
+    if (!res.ok) {
+        const data = await res.json()
+        throw new Error(data.error || 'Fehler beim Erstellen.')
+    }
+    return { success: true }
+}
+
+export async function updateBlogPost(id: string, updates: Partial<BlogPost>) {
+    const res = await authFetch(`/blog.php?id=${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        body: JSON.stringify(updates),
+    })
+    if (!res.ok) {
+        const data = await res.json()
+        throw new Error(data.error || 'Fehler beim Aktualisieren.')
+    }
+    return { success: true }
+}
+
+export async function deleteBlogPost(id: string) {
+    const res = await authFetch(`/blog.php?id=${encodeURIComponent(id)}`, {
         method: 'DELETE',
     })
     if (!res.ok) {

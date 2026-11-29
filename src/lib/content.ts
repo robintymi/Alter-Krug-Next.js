@@ -1,4 +1,4 @@
-import type { SiteContent, Event } from '@/data/types'
+import type { SiteContent, Event, BlogPost } from '@/data/types'
 import fs from 'fs/promises'
 import path from 'path'
 
@@ -136,5 +136,53 @@ export async function getEventBySlug(slug: string): Promise<Event | null> {
     } catch {
         const events = await getEvents()
         return events.find(e => e.id === slug) ?? null
+    }
+}
+
+/**
+ * Lädt alle veröffentlichten Blog-Artikel, neueste zuerst.
+ */
+export async function getBlogPosts(): Promise<BlogPost[]> {
+    try {
+        const res = await fetch(`${API}/blog.php`)
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const data = await res.json()
+
+        return prefixImagePaths((data ?? []).map((row: Record<string, unknown>) => ({
+            id: row.id as string,
+            title: row.title as string,
+            date: row.date as string,
+            excerpt: (row.excerpt as string) || '',
+            content: (row.content as string) || '',
+            image: (row.image as string) || '',
+            published: row.published === 1 || row.published === true,
+        })))
+    } catch (err) {
+        console.warn('PHP API blog not available:', (err as Error).message)
+        return []
+    }
+}
+
+/**
+ * Lädt einen einzelnen Blog-Artikel anhand seines Slugs/ID.
+ */
+export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> {
+    try {
+        const res = await fetch(`${API}/blog.php?id=${encodeURIComponent(slug)}`)
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const row = await res.json() as Record<string, unknown>
+
+        return {
+            id: row.id as string,
+            title: row.title as string,
+            date: row.date as string,
+            excerpt: (row.excerpt as string) || '',
+            content: (row.content as string) || '',
+            image: (row.image as string) || '',
+            published: row.published === 1 || row.published === true,
+        }
+    } catch {
+        const posts = await getBlogPosts()
+        return posts.find(p => p.id === slug) ?? null
     }
 }

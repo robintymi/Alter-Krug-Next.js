@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { CalendarDays, ChefHat, Ticket, Megaphone, FileText } from 'lucide-react'
+import { CalendarDays, ChefHat, Ticket, Megaphone, FileText, Newspaper } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { getEvents, getMenuPages, getBookings } from '@/lib/admin-api'
+import { getEvents, getMenuPages, getBookings, getBlogPosts } from '@/lib/admin-api'
 
 export default function AdminDashboardPage() {
     const [eventsCount, setEventsCount] = useState(0)
@@ -12,16 +12,18 @@ export default function AdminDashboardPage() {
     const [drinksCount, setDrinksCount] = useState(0)
     const [bookingsCount, setBookingsCount] = useState(0)
     const [confirmedCount, setConfirmedCount] = useState(0)
+    const [blogCount, setBlogCount] = useState(0)
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
-        Promise.all([getEvents(), getMenuPages(), getBookings()])
-            .then(([events, pages, bookings]) => {
+        Promise.all([getEvents(), getMenuPages(), getBookings(), getBlogPosts()])
+            .then(([events, pages, bookings, posts]) => {
                 setEventsCount(events.length)
                 setMenuCount(pages.menuPage.categories.length)
                 setDrinksCount(pages.drinksPage.categories.length)
                 setBookingsCount(bookings.length)
                 setConfirmedCount(bookings.filter((b) => b.status === 'confirmed').length)
+                setBlogCount(posts.length)
             })
             .catch(console.error)
             .finally(() => setLoading(false))
@@ -79,6 +81,19 @@ export default function AdminDashboardPage() {
                     </div>
                     <Button asChild className="w-full">
                         <Link href="/admin/karten">Speise- & Getränkekarte verwalten</Link>
+                    </Button>
+                </section>
+
+                <section className="space-y-4 rounded-xl border bg-white p-6 shadow-sm">
+                    <div className="flex items-start justify-between">
+                        <div>
+                            <p className="text-sm text-muted-foreground">Blog</p>
+                            <h2 className="mt-1 text-2xl font-bold">{blogCount} Artikel</h2>
+                        </div>
+                        <Newspaper className="h-6 w-6 text-primary" />
+                    </div>
+                    <Button asChild className="w-full">
+                        <Link href="/admin/blog">Blog verwalten</Link>
                     </Button>
                 </section>
 

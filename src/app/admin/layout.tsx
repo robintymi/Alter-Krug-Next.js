@@ -37,6 +37,9 @@ function AdminNav({ children }: { children: React.ReactNode }) {
                                 <Link href="/admin/buchungen">Buchungen</Link>
                             </Button>
                             <Button variant="ghost" size="sm" asChild>
+                                <Link href="/admin/blog">Blog</Link>
+                            </Button>
+                            <Button variant="ghost" size="sm" asChild>
                                 <Link href="/admin/hinweise">Hinweise</Link>
                             </Button>
                             <Button variant="ghost" size="sm" asChild>

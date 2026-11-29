@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { getEvents } from '@/lib/content'
+import { getEvents, getBlogPosts } from '@/lib/content'
 
 export const dynamic = 'force-static'
 
@@ -19,6 +19,7 @@ const STATIC_PATHS = [
     'anfahrt',
     'stellenangebote',
     'faq',
+    'blog',
 ]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -35,5 +36,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: now,
     }))
 
-    return [...staticEntries, ...eventEntries]
+    const posts = await getBlogPosts()
+    const blogEntries: MetadataRoute.Sitemap = posts.map((post) => ({
+        url: `${BASE_URL}/blog/${post.id}/`,
+        lastModified: now,
+    }))
+
+    return [...staticEntries, ...eventEntries, ...blogEntries]
 }

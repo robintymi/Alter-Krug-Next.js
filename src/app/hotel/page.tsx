@@ -160,6 +160,7 @@ export default async function HotelPage() {
           { href: "/events/", label: "Veranstaltungen" },
           { href: "/anfahrt/", label: "Anfahrt" },
           { href: "/faq/", label: "Häufige Fragen" },
+          { href: "/blog/", label: "Blog" },
         ]}
       />
     </main>
