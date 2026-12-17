@@ -11,7 +11,8 @@ const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || ''
 function prefixImagePaths<T>(obj: T): T {
     if (typeof obj === 'string') {
         if (obj.startsWith('/img/')) return (BASE_PATH + obj) as T
-        return obj
+        // CultBooking-Links: veralteten &token=… Parameter entfernen (Datenbank enthält ihn teils noch)
+        return obj.replace(/(neo\.cultbooking\.com\/CPC\/\?[^"'\s<]*?)(?:&amp;|&)token=[A-Za-z0-9]+/g, '$1') as T
     }
     if (Array.isArray(obj)) return obj.map(prefixImagePaths) as T
     if (obj && typeof obj === 'object') {
