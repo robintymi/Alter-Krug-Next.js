@@ -1,3 +1,22 @@
+# Alter Krug Kallinchen – SEO-Redirects (Stand 20.12.2026)
+
+RewriteEngine On
+
+# www -> non-www (301), Pfad und Query bleiben erhalten
+RewriteCond %{HTTP_HOST} ^www\.alter-krug-kallinchen\.de$ [NC]
+RewriteRule ^(.*)$ https://alter-krug-kallinchen.de/$1 [R=301,L]
+
+# Alte WordPress-URLs -> neue Seiten (301)
+RedirectMatch 301 ^/unser-hotel/?$ https://alter-krug-kallinchen.de/hotel/
+RedirectMatch 301 ^/preise/?$ https://alter-krug-kallinchen.de/hotel/
+RedirectMatch 301 ^/speisekarte-2/?$ https://alter-krug-kallinchen.de/speisekarte/
+RedirectMatch 301 ^/bueffet_und_catering/?$ https://alter-krug-kallinchen.de/bueffet/
+RedirectMatch 301 ^/tischreservierung/?$ https://alter-krug-kallinchen.de/kontakt/
+
+# Alte WordPress-Sitemaps -> aktuelle Sitemap
+RedirectMatch 301 ^/page-sitemap\.xml$ https://alter-krug-kallinchen.de/sitemap.xml
+RedirectMatch 301 ^/attachment-sitemap\.xml$ https://alter-krug-kallinchen.de/sitemap.xml
+
 RewriteEngine On
 
 # ──────────────────────────────────────────────────────────

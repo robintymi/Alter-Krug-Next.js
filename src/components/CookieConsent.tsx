@@ -7,6 +7,7 @@ const CONSENT_KEY = "cookie_consent";
 export type ConsentCategories = {
   necessary: true;
   external: boolean;
+  statistics?: boolean;
 };
 
 function getStoredConsent(): ConsentCategories | null {
@@ -30,6 +31,11 @@ export function hasExternalConsent(): boolean {
   return consent?.external === true;
 }
 
+export function hasStatisticsConsent(): boolean {
+  const consent = getStoredConsent();
+  return consent?.statistics === true;
+}
+
 export function CookieConsent() {
   const [visible, setVisible] = useState(false);
 
@@ -43,12 +49,12 @@ export function CookieConsent() {
   }, []);
 
   function acceptAll() {
-    storeConsent({ necessary: true, external: true });
+    storeConsent({ necessary: true, external: true, statistics: true });
     setVisible(false);
   }
 
   function acceptNecessary() {
-    storeConsent({ necessary: true, external: false });
+    storeConsent({ necessary: true, external: false, statistics: false });
     setVisible(false);
   }
 
@@ -63,9 +69,9 @@ export function CookieConsent() {
               Wir respektieren Ihre Privatsphäre
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground md:text-sm">
-              Diese Website verwendet Cookies und externe Dienste (Google Maps)
+              Diese Website verwendet Cookies, Statistik (Google Analytics) und externe Dienste (Google Maps)
               zur Verbesserung Ihres Erlebnisses. Mit &bdquo;Alle akzeptieren&ldquo; stimmen
-              Sie der Nutzung externer Dienste zu. Mehr dazu in unserer{" "}
+              Sie der Nutzung von Statistik und externen Diensten zu. Mehr dazu in unserer{" "}
               <a
                 href="/datenschutz"
                 className="font-medium text-primary underline underline-offset-2 hover:text-primary/80"
