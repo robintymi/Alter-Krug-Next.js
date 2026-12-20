@@ -259,6 +259,34 @@ export default function DatenschutzPage() {
                 </div>
               </div>
 
+
+              {/* Google Tag Manager / Google Analytics */}
+              <div>
+                <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-foreground/80">
+                  Google Tag Manager / Google Analytics
+                </h2>
+                <div className="mt-3 space-y-3">
+                  <p>
+                    Diese Website nutzt den Google Tag Manager und Google
+                    Analytics 4, einen Webanalysedienst der Google Ireland
+                    Limited, Gordon House, Barrow Street, Dublin 4, Irland.
+                    Google Analytics verwendet Cookies, die eine Analyse der
+                    Benutzung der Website ermöglichen. Die durch die Cookies
+                    erzeugten Informationen über Ihre Benutzung dieser Website
+                    werden in der Regel an einen Server von Google übertragen
+                    und dort gespeichert; IP-Adressen werden gekürzt
+                    verarbeitet.
+                  </p>
+                  <p>
+                    Die Nutzung erfolgt nur mit Ihrer Einwilligung über unser
+                    Cookie-Banner. Rechtsgrundlage ist Ihre Einwilligung gemäß
+                    Art. 6 Abs. 1 lit. a DSGVO in Verbindung mit § 25 Abs. 1
+                    TDDDG. Sie können Ihre Einwilligung jederzeit mit Wirkung
+                    für die Zukunft über die Cookie-Einstellungen widerrufen.
+                  </p>
+                </div>
+              </div>
+
               {/* Widerspruchsrecht */}
               <div>
                 <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-foreground/80">

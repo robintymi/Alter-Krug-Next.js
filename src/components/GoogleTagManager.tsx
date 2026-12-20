@@ -1,0 +1,86 @@
+"use client";
+
+import { useEffect } from "react";
+import { hasStatisticsConsent } from "@/components/CookieConsent";
+
+const GTM_ID = "GTM-KVTRXLW5";
+
+type DataLayerWindow = Window & {
+  dataLayer?: Record<string, unknown>[];
+  gtag?: (...args: unknown[]) => void;
+};
+
+function pushEvent(event: string, linkUrl: string, linkText: string) {
+  const w = window as DataLayerWindow;
+  w.dataLayer = w.dataLayer || [];
+  w.dataLayer.push({ event, link_url: linkUrl, link_text: linkText });
+}
+
+export function GoogleTagManager() {
+  useEffect(() => {
+    const w = window as DataLayerWindow;
+    w.dataLayer = w.dataLayer || [];
+    w.gtag =
+      w.gtag ||
+      function gtag(...args: unknown[]) {
+        w.dataLayer?.push(args as unknown as Record<string, unknown>);
+      };
+
+    // Consent Mode v2: everything denied until statistics consent is given.
+    w.gtag("consent", "default", {
+      analytics_storage: "denied",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+      wait_for_update: 500,
+    });
+
+    let loaded = false;
+    function loadGtm() {
+      if (loaded) return;
+      loaded = true;
+      w.gtag?.("consent", "update", { analytics_storage: "granted" });
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
+      document.head.appendChild(script);
+    }
+
+    if (hasStatisticsConsent()) loadGtm();
+
+    function onConsentChange(event: Event) {
+      const detail = (event as CustomEvent).detail as
+        | { statistics?: boolean }
+        | undefined;
+      if (detail?.statistics === true) loadGtm();
+    }
+    window.addEventListener("cookie-consent-change", onConsentChange);
+
+    function onClick(event: MouseEvent) {
+      const target = event.target as HTMLElement | null;
+      const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const href = anchor.getAttribute("href") || "";
+      let name: string | null = null;
+      if (href.startsWith("tel:")) name = "click_to_call";
+      else if (href.startsWith("mailto:")) name = "click_email";
+      else if (/cultbooking/i.test(href)) name = "booking_click";
+      else if (/yovite/i.test(href)) name = "voucher_click";
+      else if (/google\.[^/]*\/maps|maps\.google|goo\.gl\/maps/i.test(href))
+        name = "route_click";
+      else if (/speisekarte|getraenke/.test(href)) name = "menu_view";
+      else if (/\/events\//.test(href)) name = "event_click";
+      if (name) {
+        pushEvent(name, href, (anchor.textContent || "").trim().slice(0, 80));
+      }
+    }
+    document.addEventListener("click", onClick, true);
+
+    return () => {
+      window.removeEventListener("cookie-consent-change", onConsentChange);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, []);
+
+  return null;
+}
