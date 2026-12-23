@@ -22,8 +22,11 @@ export function GoogleTagManager() {
     w.dataLayer = w.dataLayer || [];
     w.gtag =
       w.gtag ||
-      function gtag(...args: unknown[]) {
-        w.dataLayer?.push(args as unknown as Record<string, unknown>);
+      function gtag() {
+        // GTM Consent Mode only recognises the arguments object,
+        // not a plain array.
+        // eslint-disable-next-line prefer-rest-params
+        w.dataLayer?.push(arguments as unknown as Record<string, unknown>);
       };
 
     // Consent Mode v2: everything denied until statistics consent is given.
@@ -39,7 +42,15 @@ export function GoogleTagManager() {
     function loadGtm() {
       if (loaded) return;
       loaded = true;
-      w.gtag?.("consent", "update", { analytics_storage: "granted" });
+      w.gtag?.("consent", "update", {
+        analytics_storage: "granted",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      });
+      // Official GTM bootstrap: without this push the All Pages
+      // trigger (gtm.js) never fires and no GA4 tag starts.
+      w.dataLayer?.push({ "gtm.start": Date.now(), event: "gtm.js" });
       const script = document.createElement("script");
       script.async = true;
       script.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
