@@ -41,11 +41,20 @@ export function CookieConsent() {
 
   useEffect(() => {
     const consent = getStoredConsent();
-    if (!consent) {
-      // Show banner after short delay to avoid layout shift
+    // Also re-ask legacy consent stored before the statistics category
+    // existed, so those visitors can actually grant or refuse it.
+    if (!consent || consent.statistics === undefined) {
       const id = setTimeout(() => setVisible(true), 0);
       return () => clearTimeout(id);
     }
+  }, []);
+
+  useEffect(() => {
+    function reopen() {
+      setVisible(true);
+    }
+    window.addEventListener("open-cookie-settings", reopen);
+    return () => window.removeEventListener("open-cookie-settings", reopen);
   }, []);
 
   function acceptAll() {
@@ -98,5 +107,17 @@ export function CookieConsent() {
         </div>
       </div>
     </div>
+  );
+}
+
+export function CookieSettingsButton({ className }: { className?: string }) {
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={() => window.dispatchEvent(new Event("open-cookie-settings"))}
+    >
+      Cookie-Einstellungen
+    </button>
   );
 }
