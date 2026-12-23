@@ -8,6 +8,8 @@ const GTM_ID = "GTM-KVTRXLW5";
 type DataLayerWindow = Window & {
   dataLayer?: Record<string, unknown>[];
   gtag?: (...args: unknown[]) => void;
+  __consentDefaultSet?: boolean;
+  __gtmLoaded?: boolean;
 };
 
 function pushEvent(event: string, linkUrl: string, linkText: string) {
@@ -29,19 +31,22 @@ export function GoogleTagManager() {
         w.dataLayer?.push(arguments as unknown as Record<string, unknown>);
       };
 
-    // Consent Mode v2: everything denied until statistics consent is given.
-    w.gtag("consent", "default", {
-      analytics_storage: "denied",
-      ad_storage: "denied",
-      ad_user_data: "denied",
-      ad_personalization: "denied",
-      wait_for_update: 500,
-    });
+    // Consent Mode v2 default is set by the inline script in layout.tsx
+    // before hydration; only set it here as a fallback.
+    if (!w.__consentDefaultSet) {
+      w.gtag("consent", "default", {
+        analytics_storage: "denied",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        wait_for_update: 500,
+      });
+      w.__consentDefaultSet = true;
+    }
 
-    let loaded = false;
     function loadGtm() {
-      if (loaded) return;
-      loaded = true;
+      if (w.__gtmLoaded) return;
+      w.__gtmLoaded = true;
       w.gtag?.("consent", "update", {
         analytics_storage: "granted",
         ad_storage: "denied",
@@ -63,7 +68,17 @@ export function GoogleTagManager() {
       const detail = (event as CustomEvent).detail as
         | { statistics?: boolean }
         | undefined;
-      if (detail?.statistics === true) loadGtm();
+      if (detail?.statistics === true) {
+        loadGtm();
+      } else if (detail?.statistics === false && w.__gtmLoaded) {
+        // Revocation: stop analytics storage immediately.
+        w.gtag?.("consent", "update", {
+          analytics_storage: "denied",
+          ad_storage: "denied",
+          ad_user_data: "denied",
+          ad_personalization: "denied",
+        });
+      }
     }
     window.addEventListener("cookie-consent-change", onConsentChange);
 

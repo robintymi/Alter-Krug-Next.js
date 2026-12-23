@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { type SiteContent } from "@/data/types";
 import { SiteImage } from "@/components/SiteImage";
+import { CookieSettingsButton } from "@/components/CookieConsent";
 
 interface FooterProps {
   content: SiteContent["footer"];
@@ -57,6 +58,9 @@ export function Footer({ content }: FooterProps) {
                 <Link href="/agb" prefetch={false} className="transition-colors hover:text-[#f6c38a]">
                   AGB
                 </Link>
+              </li>
+              <li>
+                <CookieSettingsButton className="transition-colors hover:text-[#f6c38a]" />
               </li>
               <li>
                 <Link href="/kontakt" prefetch={false} className="transition-colors hover:text-[#f6c38a]">
