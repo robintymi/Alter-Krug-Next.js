@@ -48,6 +48,8 @@ export async function getEvents(): Promise<Event[]> {
         priceInCents: row.price_in_cents ? Number(row.price_in_cents) : undefined,
         website: (row.website as string) || '',
         imagePosition: (row.image_position as 'top' | 'center' | 'bottom') || 'center',
+        vatMode: (row.vat_mode as Event['vatMode']) || '19',
+        vatFoodSharePercent: row.vat_food_share_percent != null ? Number(row.vat_food_share_percent) : 50,
     }))
 }
 
@@ -68,6 +70,8 @@ export async function addEvent(event: Partial<Event> & { id: string }) {
             priceInCents: event.priceInCents || null,
             website: event.website || '',
             imagePosition: event.imagePosition || 'center',
+            vatMode: event.vatMode || '19',
+            vatFoodSharePercent: event.vatFoodSharePercent ?? 50,
             sort_order: 999,
         }),
     })
@@ -188,6 +192,8 @@ export interface Booking {
     stripe_session_id: string | null
     status: 'pending' | 'confirmed' | 'cancelled'
     created_at: string
+    invoice_number?: string | null
+    storno_invoice_number?: string | null
 }
 
 export async function getBookings(): Promise<Booking[]> {
@@ -210,5 +216,28 @@ export async function cancelBooking(bookingId: string) {
         const data = await res.json()
         throw new Error(data.error || 'Fehler beim Stornieren.')
     }
-    return { success: true }
+    return await res.json() as { success: boolean; storno_invoice_number?: string | null }
+}
+
+async function downloadFile(path: string, filename: string) {
+    const res = await authFetch(path)
+    if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.error || 'Download fehlgeschlagen.')
+    }
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    a.click()
+    URL.revokeObjectURL(url)
+}
+
+export async function downloadInvoice(bookingId: string, type: 'invoice' | 'storno', invoiceNumber: string) {
+    await downloadFile(`/bookings.php?action=invoice&id=${encodeURIComponent(bookingId)}&type=${type}`, `${invoiceNumber}.pdf`)
+}
+
+export async function downloadInvoiceZip(month: string) {
+    await downloadFile(`/bookings.php?action=invoice_zip&month=${encodeURIComponent(month)}`, `rechnungen-${month}.zip`)
 }

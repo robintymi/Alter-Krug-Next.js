@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { getBookings, getEvents, cancelBooking, type Booking } from '@/lib/admin-api'
+import { getBookings, getEvents, cancelBooking, downloadInvoice, downloadInvoiceZip, type Booking } from '@/lib/admin-api'
 import type { Event } from '@/data/types'
 
 const STATUS_LABELS: Record<Booking['status'], { label: string; class: string }> = {
@@ -28,6 +28,7 @@ export default function AdminBookingsPage() {
     const [bookings, setBookings] = useState<Booking[]>([])
     const [events, setEvents] = useState<Event[]>([])
     const [loading, setLoading] = useState(true)
+    const [zipMonth, setZipMonth] = useState(() => new Date().toISOString().slice(0, 7))
 
     useEffect(() => {
         Promise.all([getBookings(), getEvents()])
@@ -39,9 +40,11 @@ export default function AdminBookingsPage() {
     const handleCancel = async (bookingId: string) => {
         if (!confirm('Buchung wirklich stornieren?')) return
         try {
-            await cancelBooking(bookingId)
+            const result = await cancelBooking(bookingId)
             setBookings((prev) =>
-                prev.map((b) => (b.id === bookingId ? { ...b, status: 'cancelled' as const } : b))
+                prev.map((b) => (b.id === bookingId
+                    ? { ...b, status: 'cancelled' as const, storno_invoice_number: result.storno_invoice_number ?? b.storno_invoice_number }
+                    : b))
             )
         } catch (err) {
             alert('Fehler: ' + (err as Error).message)
@@ -140,8 +143,15 @@ export default function AdminBookingsPage() {
             )}
 
             <section className="rounded-xl border bg-white shadow-sm overflow-hidden">
-                <div className="p-5 border-b">
-                    <h2 className="font-semibold">Alle Buchungen</h2>
+                <div className="p-5 border-b flex flex-wrap items-center gap-3">
+                    <h2 className="font-semibold flex-1">Alle Buchungen</h2>
+                    <label className="text-sm text-muted-foreground">Rechnungen fürs Steuerbüro:</label>
+                    <input type="month" value={zipMonth} onChange={(e) => setZipMonth(e.target.value)}
+                        className="h-9 rounded-md border border-input bg-background px-2 text-sm" />
+                    <button onClick={() => downloadInvoiceZip(zipMonth).catch((err) => alert('Fehler: ' + err.message))}
+                        className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90">
+                        Monats-ZIP herunterladen
+                    </button>
                 </div>
 
                 {bookings.length === 0 ? (
@@ -190,7 +200,19 @@ export default function AdminBookingsPage() {
                                             <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">
                                                 {formatDate(booking.created_at)}
                                             </td>
-                                            <td className="px-4 py-3 text-center">
+                                            <td className="px-4 py-3 text-center whitespace-nowrap">
+                                                {booking.invoice_number && (
+                                                    <button onClick={() => downloadInvoice(booking.id, 'invoice', booking.invoice_number!).catch((err) => alert('Fehler: ' + err.message))}
+                                                        className="rounded-md px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/10 transition-colors">
+                                                        Rechnung {booking.invoice_number}
+                                                    </button>
+                                                )}
+                                                {booking.storno_invoice_number && (
+                                                    <button onClick={() => downloadInvoice(booking.id, 'storno', booking.storno_invoice_number!).catch((err) => alert('Fehler: ' + err.message))}
+                                                        className="rounded-md px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors">
+                                                        Storno {booking.storno_invoice_number}
+                                                    </button>
+                                                )}
                                                 {booking.status !== 'cancelled' && (
                                                     <button
                                                         onClick={() => handleCancel(booking.id)}
