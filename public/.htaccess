@@ -7,15 +7,15 @@ RewriteCond %{HTTP_HOST} ^www\.alter-krug-kallinchen\.de$ [NC]
 RewriteRule ^(.*)$ https://alter-krug-kallinchen.de/$1 [R=301,L]
 
 # Alte WordPress-URLs -> neue Seiten (301)
-RedirectMatch 301 ^/unser-hotel/?$ https://alter-krug-kallinchen.de/hotel/
-RedirectMatch 301 ^/preise/?$ https://alter-krug-kallinchen.de/hotel/
-RedirectMatch 301 ^/speisekarte-2/?$ https://alter-krug-kallinchen.de/speisekarte/
-RedirectMatch 301 ^/bueffet_und_catering/?$ https://alter-krug-kallinchen.de/bueffet/
-RedirectMatch 301 ^/tischreservierung/?$ https://alter-krug-kallinchen.de/kontakt/
+RewriteRule ^unser-hotel/?$ https://alter-krug-kallinchen.de/hotel/ [R=301,L]
+RewriteRule ^preise/?$ https://alter-krug-kallinchen.de/hotel/ [R=301,L]
+RewriteRule ^speisekarte-2/?$ https://alter-krug-kallinchen.de/speisekarte/ [R=301,L]
+RewriteRule ^bueffet_und_catering/?$ https://alter-krug-kallinchen.de/bueffet/ [R=301,L]
+RewriteRule ^tischreservierung/?$ https://alter-krug-kallinchen.de/kontakt/ [R=301,L]
 
 # Alte WordPress-Sitemaps -> aktuelle Sitemap
-RedirectMatch 301 ^/page-sitemap\.xml$ https://alter-krug-kallinchen.de/sitemap.xml
-RedirectMatch 301 ^/attachment-sitemap\.xml$ https://alter-krug-kallinchen.de/sitemap.xml
+RewriteRule ^page-sitemap\.xml$ https://alter-krug-kallinchen.de/sitemap.xml [R=301,L]
+RewriteRule ^attachment-sitemap\.xml$ https://alter-krug-kallinchen.de/sitemap.xml [R=301,L]
 
 RewriteEngine On
 
