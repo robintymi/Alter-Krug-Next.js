@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/invoice.php';
 
 // Stripe PHP SDK laden
 if (file_exists(__DIR__ . '/vendor/autoload.php')) {
@@ -46,6 +47,16 @@ if ($event->type === 'checkout.session.completed') {
         if ($booking) {
             $totalFormatted = number_format($booking['total_price_cents'] / 100, 2, ',', '.') . ' €';
 
+            // Rechnung erzeugen (idempotent) und als PDF anhängen
+            $invoice = createInvoiceForBooking($db, $booking, 'invoice');
+            if (!empty($invoice['already_existed']) && !empty($invoice['email_sent_at'])) {
+                jsonResponse(['received' => true, 'duplicate' => true]);
+            }
+            $attachments = [[
+                'filename' => $invoice['pdf_filename'],
+                'content' => base64_encode(file_get_contents($invoice['pdf_path'])),
+            ]];
+
             // Bestätigungs-E-Mail an Kunden
             sendResendEmail(
                 $booking['customer_email'],
@@ -60,10 +71,14 @@ if ($event->type === 'checkout.session.completed') {
                     <tr><td style='padding:4px 12px 4px 0;font-weight:bold'>Plätze:</td><td>{$booking['seats']}</td></tr>
                     <tr><td style='padding:4px 12px 4px 0;font-weight:bold'>Gesamtpreis:</td><td>{$totalFormatted}</td></tr>
                 </table>
+                <p>Ihre Rechnung {$invoice['invoice_number']} finden Sie als PDF im Anhang.</p>
                 <p>Wir freuen uns auf Sie!</p>
                 <p>Ihr Team vom Alter Krug</p>
-                "
+                ",
+                $attachments,
+                [invoiceConfig('INVOICE_BCC_EMAIL', 'info@alter-krug-kallinchen.de')]
             );
+            markInvoiceEmailSent($db, $invoice['invoice_number']);
 
             // Benachrichtigung an Admin
             $phone = $booking['customer_phone'] ?: '—';
@@ -80,6 +95,7 @@ if ($event->type === 'checkout.session.completed') {
                     <tr><td style='padding:4px 12px 4px 0;font-weight:bold'>Telefon:</td><td>{$phone}</td></tr>
                     <tr><td style='padding:4px 12px 4px 0;font-weight:bold'>Plätze:</td><td>{$booking['seats']}</td></tr>
                     <tr><td style='padding:4px 12px 4px 0;font-weight:bold'>Betrag:</td><td>{$totalFormatted}</td></tr>
+                    <tr><td style='padding:4px 12px 4px 0;font-weight:bold'>Rechnung:</td><td>{$invoice['invoice_number']} (PDF im Anhang der Kundenmail, Download im Admin unter Buchungen)</td></tr>
                 </table>
                 "
             );
@@ -90,7 +106,7 @@ if ($event->type === 'checkout.session.completed') {
 jsonResponse(['received' => true]);
 
 // --- Resend E-Mail Helper ---
-function sendResendEmail(string $to, string $subject, string $html): void {
+function sendResendEmail(string $to, string $subject, string $html, array $attachments = [], array $bcc = []): void {
     $ch = curl_init('https://api.resend.com/emails');
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
@@ -104,6 +120,8 @@ function sendResendEmail(string $to, string $subject, string $html): void {
             'to' => [$to],
             'subject' => $subject,
             'html' => $html,
+            'attachments' => $attachments,
+            'bcc' => $bcc,
         ]),
     ]);
     curl_exec($ch);

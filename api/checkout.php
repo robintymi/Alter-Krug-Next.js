@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/invoice.php';
 
 // Stripe PHP SDK laden
 if (file_exists(__DIR__ . '/vendor/autoload.php')) {
@@ -24,6 +25,7 @@ if (!$eventId || !$customerName || !$customerEmail || $seats < 1) {
 }
 
 $db = getDB();
+ensureInvoiceSchema($db);
 
 // Event laden
 $stmt = $db->prepare('SELECT * FROM events WHERE id = ?');
@@ -59,8 +61,8 @@ $bookingId = generateUUID();
 
 // Booking in DB erstellen (status: pending)
 $stmt = $db->prepare('
-    INSERT INTO bookings (id, event_id, event_title, event_date, customer_name, customer_email, customer_phone, seats, total_price_cents, status)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO bookings (id, event_id, event_title, event_date, customer_name, customer_email, customer_phone, seats, total_price_cents, status, vat_mode, vat_food_share_percent)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ');
 $stmt->execute([
     $bookingId,
@@ -73,6 +75,8 @@ $stmt->execute([
     $seats,
     $totalCents,
     'pending',
+    $event['vat_mode'] ?? '19',
+    (int) ($event['vat_food_share_percent'] ?? 50),
 ]);
 
 // Stripe Checkout Session erstellen

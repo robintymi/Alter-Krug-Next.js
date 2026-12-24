@@ -49,6 +49,8 @@ export function EventForm({ mode, initialData, eventId }: EventFormProps) {
             imagePosition: (formData.get('imagePosition') as 'top' | 'center' | 'bottom') || 'center',
         }
 
+        eventData.vatMode = (formData.get('vatMode') as Event['vatMode']) || '19'
+        eventData.vatFoodSharePercent = parseInt((formData.get('vatFoodSharePercent') as string) || '50', 10)
         const maxSeatsRaw = formData.get('maxSeats') as string
         const priceInCentsRaw = formData.get('priceInCents') as string
         if (maxSeatsRaw) eventData.maxSeats = parseInt(maxSeatsRaw, 10)
@@ -125,6 +127,24 @@ export function EventForm({ mode, initialData, eventId }: EventFormProps) {
                                 />
                             </div>
                         </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="vatMode">Versteuerung (Rechnung)</Label>
+                                <select id="vatMode" name="vatMode" defaultValue={initialData?.vatMode ?? '19'}
+                                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+                                    <option value="19">19 % MwSt. (Ticket)</option>
+                                    <option value="7">7 % MwSt. (inkl. Verpflegung)</option>
+                                    <option value="mixed">Gemischt: Menü 7 % / Ticket 19 %</option>
+                                    <option value="0">Ohne MwSt.</option>
+                                </select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="vatFoodSharePercent">Menü-Anteil bei gemischt (%)</Label>
+                                <Input id="vatFoodSharePercent" name="vatFoodSharePercent" type="number" min="0" max="100"
+                                    defaultValue={initialData?.vatFoodSharePercent ?? 50} />
+                            </div>
+                        </div>
+                        <p className="text-xs text-amber-700">Wird so auf der Kundenrechnung ausgewiesen.</p>
                     </div>
 
                     <ImageUpload

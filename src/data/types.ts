@@ -18,6 +18,8 @@ export interface Event {
     priceInCents?: number;
     website?: string;
     imagePosition?: 'top' | 'center' | 'bottom';
+    vatMode?: '19' | '7' | '0' | 'mixed';
+    vatFoodSharePercent?: number;
 }
 
 export interface JobOffer {

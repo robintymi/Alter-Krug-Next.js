@@ -60,3 +60,25 @@ CREATE TABLE IF NOT EXISTS admin_sessions (
     INDEX idx_expires (expires_at),
     FOREIGN KEY (user_id) REFERENCES admin_users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Rechnungen (Migration läuft idempotent über api/invoice.php ensureInvoiceSchema)
+-- events: vat_mode, vat_food_share_percent; bookings: vat_mode, vat_food_share_percent, invoice_number
+CREATE TABLE IF NOT EXISTS invoices (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    booking_id CHAR(36) NOT NULL,
+    invoice_number VARCHAR(30) NOT NULL UNIQUE,
+    type ENUM('invoice','storno') NOT NULL DEFAULT 'invoice',
+    reference_invoice_number VARCHAR(30) DEFAULT NULL,
+    total_price_cents INT NOT NULL,
+    vat_mode VARCHAR(20) NOT NULL DEFAULT '19',
+    vat_food_share_percent INT NOT NULL DEFAULT 50,
+    pdf_filename VARCHAR(120) NOT NULL,
+    email_sent_at DATETIME DEFAULT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_booking_type (booking_id, type),
+    INDEX idx_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS invoice_counter (
+    year INT PRIMARY KEY,
+    last_number INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

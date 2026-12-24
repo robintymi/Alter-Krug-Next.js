@@ -1,10 +1,12 @@
 <?php
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/invoice.php';
 corsHeaders();
 
 $method = $_SERVER['REQUEST_METHOD'];
 $id = $_GET['id'] ?? null;
 $db = getDB();
+ensureInvoiceSchema($db);
 
 // --- GET /api/events.php --- (public)
 if ($method === 'GET' && !$id) {
@@ -35,8 +37,8 @@ if ($method === 'POST') {
     }
 
     $stmt = $db->prepare('
-        INSERT INTO events (id, title, date, time, price, description, image, gallery_image, recurring, max_seats, price_in_cents, sort_order, website, image_position)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO events (id, title, date, time, price, description, image, gallery_image, recurring, max_seats, price_in_cents, sort_order, website, image_position, vat_mode, vat_food_share_percent)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ');
     $stmt->execute([
         $eventId,
@@ -53,6 +55,8 @@ if ($method === 'POST') {
         $body['sort_order'] ?? 999,
         $body['website'] ?? '',
         $body['image_position'] ?? $body['imagePosition'] ?? 'center',
+        in_array($body['vat_mode'] ?? $body['vatMode'] ?? '19', ['19','7','0','mixed'], true) ? ($body['vat_mode'] ?? $body['vatMode']) : '19',
+        max(0, min(100, (int) ($body['vat_food_share_percent'] ?? $body['vatFoodSharePercent'] ?? 50))),
     ]);
 
     jsonResponse(['success' => true], 201);
@@ -83,6 +87,10 @@ if ($method === 'PUT' && $id) {
         'website' => 'website',
         'image_position' => 'image_position',
         'imagePosition' => 'image_position',
+        'vat_mode' => 'vat_mode',
+        'vatMode' => 'vat_mode',
+        'vat_food_share_percent' => 'vat_food_share_percent',
+        'vatFoodSharePercent' => 'vat_food_share_percent',
     ];
 
     foreach ($mapping as $input => $column) {
