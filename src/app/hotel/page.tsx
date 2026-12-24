@@ -23,7 +23,8 @@ export default async function HotelPage() {
           <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/35 to-black/65" />
           <div className="absolute inset-0 z-10 flex items-center">
             <div className="site-container text-white">
-              <h1 className="font-script text-6xl text-white md:text-8xl">Hotel</h1>
+              <h1 className="font-script text-6xl text-white md:text-8xl">Hotel am Motzener See</h1>
+              <p className="mt-3 max-w-xl text-white/90">Zimmer mit Frühstück inklusive in Kallinchen bei Zossen. Hunde willkommen, kostenlose Parkplätze direkt am Haus.</p>
               <a
                 href={hotel_page.heroButtonLink || "https://neo.cultbooking.com/CPC/?agentcode=58078&hotelcode=38740"}
                 target="_blank"
@@ -144,6 +145,17 @@ export default async function HotelPage() {
           </div>
         </section>
       )}
+    <section className="section-space">
+        <div className="site-container max-w-3xl">
+          <h2 className="section-title text-center">Häufige Fragen zum Hotel</h2>
+          <div className="mt-8 space-y-4">
+            <article className="panel p-6"><h3 className="font-serif text-2xl">Ist Frühstück im Zimmerpreis enthalten?</h3><p className="mt-2 text-muted-foreground">Ja, das Frühstück ist im Zimmerpreis enthalten.</p></article>
+            <article className="panel p-6"><h3 className="font-serif text-2xl">Sind Hunde im Hotel erlaubt?</h3><p className="mt-2 text-muted-foreground">Ja, Hunde sind willkommen und kosten 15 Euro pro Nacht.</p></article>
+            <article className="panel p-6"><h3 className="font-serif text-2xl">Wann ist Check-in und Check-out?</h3><p className="mt-2 text-muted-foreground">Check-in ab 14 Uhr, Check-out bis 11 Uhr. Parkplätze am Haus sind kostenlos.</p></article>
+            <article className="panel p-6"><h3 className="font-serif text-2xl">Gibt es ein Restaurant im Haus?</h3><p className="mt-2 text-muted-foreground">Ja, unser <a className="underline" href="/restaurant/">Restaurant in Kallinchen</a> ist täglich 12 bis 21 Uhr geöffnet, Küche bis 20 Uhr. Die <a className="underline" href="/speisekarte/">Speisekarte</a> finden Sie hier.</p></article>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

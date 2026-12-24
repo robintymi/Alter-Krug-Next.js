@@ -15,7 +15,7 @@ export default async function ContactPage() {
         <div className="site-container max-w-3xl">
           <div className="panel p-7 text-center md:p-10">
             <h1 className="font-script text-6xl text-primary/80 md:text-7xl">{contact_page.title}</h1>
-            <p className="mt-4 text-muted-foreground">{contact_page.intro}</p>
+            <p className="mt-4 text-muted-foreground">{contact_page.intro} Restaurant täglich 12 bis 21 Uhr geöffnet, Küche bis 20 Uhr. Telefon: <a className="underline" href="tel:+49337698980">033769 8980</a>.</p>
 
             <div className="mt-8 grid gap-5 rounded-2xl border border-primary/10 bg-white/70 p-5 text-left md:p-6">
               <div>

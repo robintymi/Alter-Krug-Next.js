@@ -70,7 +70,11 @@ export default function MenuPage() {
         <div className="site-container">
           <p className="section-label">Restaurant</p>
           <h1 className="section-title mt-3">{menuPage.title}</h1>
-          <p className="section-lead mx-auto">{menuPage.intro}</p>
+          <p className="section-lead mx-auto">{menuPage.intro} Unser <a className="underline" href="/restaurant/">Restaurant in Kallinchen</a> ist täglich 12 bis 21 Uhr geöffnet, Küche bis 20 Uhr.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <a href="tel:+49337698980" className="btn-brand">Tisch reservieren: 033769 8980</a>
+            <a href="/restaurant/" className="btn-brand">Zum Restaurant</a>
+          </div>
         </div>
       </section>
 
