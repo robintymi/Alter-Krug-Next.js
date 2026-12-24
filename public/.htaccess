@@ -43,8 +43,12 @@ RewriteRule ^(.+/__next\.[^/]+)\.([^.]+/.*)$ $1/$2 [N,QSA]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^(.+/__next\.[^/]+)\.([^.]+\.txt)$ $1/$2 [N,QSA]
 
-# Fallback: serve index.html for client-side routing (SPA)
+# Fallback: existierende Seiten ohne Trailing Slash, sonst echtes 404 (kein 5xx)
+ErrorDocument 404 /404.html
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{REQUEST_URI} !\.(?:css|js|json|ico|svg|png|jpg|jpeg|gif|woff2?|ttf|eot|webp|avif|txt|map)$ [NC]
-RewriteRule ^(.+)$ $1/index.html [L]
+RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+RewriteRule ^(.+?)/?$ $1/index.html [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ - [R=404,L]
